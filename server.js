@@ -75,6 +75,9 @@ app.use(cors({
 app.use('/api/whatsapp/send-media', express.json({ limit: '14mb' }));
 app.use(express.json({ limit: '100kb' }));
 
+// Private, read-only MCP tool for the WhatsApp pilot. It shares the application's DB pool.
+require('./routes/financeMcp')(app, { db });
+
 const planningsRouter = require('./routes/plannings');
 app.use('/api/plannings', authenticateToken, planningsRouter); // Habilita parsing de JSON no corpo das requisições
 app.use(express.static('public', { index: 'clube.html' })); // Serve os arquivos estáticos da pasta 'public' (frontend), tendo clube.html como página inicial padrão
