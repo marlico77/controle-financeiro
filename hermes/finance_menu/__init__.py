@@ -41,7 +41,14 @@ def greeting(now):
 
 
 def menu(now):
-    return f"{greeting(now)}\n\nComo posso ajudar?\n1. Mensalidades\n2. Encerrar\n\nResponda com 1 ou 2."
+    return (
+        f"{greeting(now)}\n\n"
+        "Seja bem-vindo(a) ao atendimento automatizado da Tribo de Davi.\n\n"
+        "Eu sou o assistente virtual Davi e estou aqui para agilizar o seu atendimento!\n"
+        "Como posso ajudar você hoje? Digite o número da opção desejada ou escreva o que precisa:\n\n"
+        "1️⃣ Mensalidade\n"
+        "2️⃣ Encerrar atendimento"
+    )
 
 
 def format_dues(result):

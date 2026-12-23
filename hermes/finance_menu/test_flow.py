@@ -54,7 +54,7 @@ class FlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("Janeiro: Pago", answer)
         self.assertIn("Fevereiro: Pendente", answer)
         self.assertNotIn("12345678909", answer)
-        self.assertIn("1. Mensalidades", await flow.handle("chat-a", "Olá novamente"))
+        self.assertIn("1️⃣ Mensalidade", await flow.handle("chat-a", "Olá novamente"))
 
     async def test_bad_cpf_and_encerrar(self):
         async def lookup(_username, _cpf):
@@ -111,7 +111,7 @@ class FlowTests(unittest.IsolatedAsyncioTestCase):
         event = SimpleNamespace(source=source, text="Oi")
         self.assertEqual((await context.callback(event, gateway))["action"], "skip")
         self.assertEqual(len(adapter.sent), 1)
-        self.assertIn("1. Mensalidades", adapter.sent[0][1])
+        self.assertIn("1️⃣ Mensalidade", adapter.sent[0][1])
         source.chat_type = "group"
         self.assertEqual((await context.callback(event, gateway))["action"], "skip")
         self.assertEqual(len(adapter.sent), 1)
