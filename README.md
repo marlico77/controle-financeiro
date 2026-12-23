@@ -118,6 +118,10 @@ WhatsApp fica desabilitado por padrão. Configure a integração e `WHATSAPP_WOR
 
 A rota MCP `POST /mcp/finance` oferece a ferramenta somente de leitura `consultar_mensalidades_2026`. Configure `FINANCE_MCP_TOKEN` no servidor e envie o mesmo token ao cliente MCP no cabeçalho `Authorization: Bearer ...`. Sem o token, a rota retorna 401. A ferramenta exige usuário e CPF de uma conta ativa vinculada a uma pessoa e informa o total pago e os meses aprovados, pendentes e sem pagamento aprovado em 2026. Não habilite o bot para números não autorizados: usuário e CPF não constituem uma autenticação forte para dados financeiros.
 
+O menu fixo do WhatsApp está em `hermes/finance_menu`. Ele intercepta mensagens diretas antes de chamar o agente, apresenta as opções Mensalidades e Encerrar, pede usuário e CPF e consulta a ferramenta MCP. O CPF aceita pontuação ou somente dígitos. O estado do atendimento fica apenas na memória do Hermes por 15 minutos; há limite de cinco tentativas de validação por conversa por hora. Os resultados são de **2026**, único ano oferecido pela rota atual.
+
+Para instalar no Hermes local, copie `plugin.yaml` e `__init__.py` para `/opt/data/plugins/finance-menu/`, execute `hermes plugins enable finance-menu --no-allow-tool-override` e reinicie o contêiner. Configure `platform_toolsets.whatsapp: []` em `/opt/data/config.yaml` para remover as ferramentas gerais do canal. O plugin usa `FINANCE_MCP_TOKEN` já configurado no `.env` do Hermes. Testes: `PYTHONPATH=/tmp python -m unittest finance_menu.test_flow -v` após copiar a pasta de testes para `/tmp/finance_menu` no contêiner.
+
 ---
 
 ## 📄 Licença

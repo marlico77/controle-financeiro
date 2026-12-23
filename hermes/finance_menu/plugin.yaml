@@ -1,0 +1,5 @@
+name: finance-menu
+version: "1.0.0"
+description: Menu deterministico de mensalidades para o WhatsApp
+provides_hooks:
+  - pre_gateway_dispatch
