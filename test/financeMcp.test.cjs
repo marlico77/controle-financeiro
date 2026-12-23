@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const express = require('express');
 const registerFinanceMcp = require('../routes/financeMcp');
 
-test('finance MCP requires a token and reports only the matched member payments', async () => {
+test('finance MCP requires a token and reports payments for a matched active account', async () => {
     const previousToken = process.env.FINANCE_MCP_TOKEN;
     process.env.FINANCE_MCP_TOKEN = 'test-finance-mcp-token';
     const queries = [];
@@ -13,7 +13,10 @@ test('finance MCP requires a token and reports only the matched member payments'
         db: {
             async query(sql, params) {
                 queries.push({ sql, params });
-                if (sql.includes('FROM users u')) return { rows: [{ id: 7, name: 'Pessoa Teste' }] };
+                if (sql.includes('FROM users u')) {
+                    // This account is an admin with its own person record.
+                    return { rows: sql.includes("u.role = 'member'") ? [] : [{ id: 7, name: 'Pessoa Teste' }] };
+                }
                 return { rows: [{ month: 1, status: 'approved' }, { month: 2, status: 'pending' }] };
             }
         }

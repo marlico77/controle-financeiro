@@ -28,7 +28,7 @@ module.exports = function registerFinanceMcp(app, { db }) {
         const cpf = digits(args.cpf), username = String(args.usuario || '').trim();
         if (cpf.length !== 11 || username.length < 2 || username.length > 255) return reply({ result: { isError: true, content: [{ type: 'text', text: 'Não foi possível validar os dados. Confira nome de usuário e CPF.' }] } });
         try {
-            const personResult = await db.query("SELECT p.id, p.name FROM users u JOIN people p ON p.id = u.person_id WHERE LOWER(BTRIM(u.username)) = LOWER(BTRIM($1)) AND regexp_replace(COALESCE(p.cpf, ''), '\\D', '', 'g') = $2 AND u.account_status = 'active' AND u.role = 'member'", [username, cpf]);
+            const personResult = await db.query("SELECT p.id, p.name FROM users u JOIN people p ON p.id = u.person_id WHERE LOWER(BTRIM(u.username)) = LOWER(BTRIM($1)) AND regexp_replace(COALESCE(p.cpf, ''), '\\D', '', 'g') = $2 AND u.account_status = 'active'", [username, cpf]);
             const person = personResult.rows[0];
             if (!person || personResult.rows.length !== 1) return reply({ result: { isError: true, content: [{ type: 'text', text: 'Não foi possível validar os dados. Confira nome de usuário e CPF cadastrados.' }] } });
             const result = await db.query("SELECT month, status FROM payments WHERE person_id = $1 AND year = 2026", [person.id]);
