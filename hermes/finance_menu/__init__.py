@@ -57,9 +57,9 @@ def format_dues(result):
     paid = set(result["paid"])
     if not paid.issubset(MONTHS):
         raise ValueError("Mês inválido na resposta de mensalidades")
-    lines = ["*Mensalidades de 2026*"]
-    lines.extend(f"{month}: {'Pago' if month in paid else 'Pendente'}" for month in MONTHS)
-    lines.append("\nEnvie qualquer mensagem para abrir o menu novamente.")
+    lines = ["📅 *Mensalidades de 2026*", "", "```"]
+    lines.extend(f"{month:<9} | {'Pago' if month in paid else 'Pendente'}" for month in MONTHS)
+    lines.extend(["```", "", "🔄 Envie qualquer mensagem para abrir o menu novamente."])
     return "\n".join(lines)
 
 
@@ -96,7 +96,7 @@ class FinanceMenu:
             if message not in {"1", "1. Mensalidades"}:
                 return menu(now)
             self.sessions[chat_id] = Session("username", timestamp)
-            return "Informe seu nome de usuário cadastrado. Para encerrar, digite 2."
+            return "Informe seu nome de usuário cadastrado. Para encerrar, digite 2️⃣"
 
         if session.step == "username":
             if not 2 <= len(message) <= 255:

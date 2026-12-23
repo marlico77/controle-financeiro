@@ -27,10 +27,10 @@ class GreetingTests(unittest.TestCase):
 
     def test_all_months_are_reported_as_paid_or_pending(self):
         answer = format_dues({"year": 2026, "paid": ["Janeiro", "Dezembro"]})
-        self.assertIn("Janeiro: Pago", answer)
-        self.assertIn("Fevereiro: Pendente", answer)
-        self.assertIn("Dezembro: Pago", answer)
-        self.assertEqual(sum(f"{month}:" in answer for month in (
+        self.assertIn("Janeiro   | Pago", answer)
+        self.assertIn("Fevereiro | Pendente", answer)
+        self.assertIn("Dezembro  | Pago", answer)
+        self.assertEqual(sum(f"{month:<9} |" in answer for month in (
             "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
             "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
         )), 12)
@@ -51,8 +51,8 @@ class FlowTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("CPF", await flow.handle("chat-a", "membro.teste"))
         answer = await flow.handle("chat-a", "123.456.789-09")
         self.assertEqual(calls, [("membro.teste", "12345678909")])
-        self.assertIn("Janeiro: Pago", answer)
-        self.assertIn("Fevereiro: Pendente", answer)
+        self.assertIn("Janeiro   | Pago", answer)
+        self.assertIn("Fevereiro | Pendente", answer)
         self.assertNotIn("12345678909", answer)
         self.assertIn("1️⃣ Mensalidade", await flow.handle("chat-a", "Olá novamente"))
 
