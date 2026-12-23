@@ -114,6 +114,10 @@ Sem administrador principal, configure as variáveis `BOOTSTRAP_ADMIN_*` e execu
 
 WhatsApp fica desabilitado por padrão. Configure a integração e `WHATSAPP_WORKER_ENABLED=true` somente no ambiente destinado a efetuar envios. O horário oficial vem de `APP_TIMEZONE`; lembretes automáticos ocorrem no quinto dia útil e no dia 20, às 19h quando o dia 20 é sábado. Agendamentos usam esse mesmo fuso.
 
+### Consulta de mensalidades pelo Hermes
+
+A rota MCP `POST /mcp/finance` oferece a ferramenta somente de leitura `consultar_mensalidades_2026`. Configure `FINANCE_MCP_TOKEN` no servidor e envie o mesmo token ao cliente MCP no cabeçalho `Authorization: Bearer ...`. Sem o token, a rota retorna 401. A ferramenta exige usuário e CPF de uma conta ativa de membro e informa os meses aprovados, pendentes e sem pagamento aprovado em 2026. Não habilite o bot para números não autorizados: usuário e CPF não constituem uma autenticação forte para dados financeiros.
+
 ---
 
 ## 📄 Licença
