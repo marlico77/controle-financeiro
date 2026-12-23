@@ -17,7 +17,7 @@ test('finance MCP requires a token and reports payments for a matched active acc
                     // This account is an admin with its own person record.
                     return { rows: sql.includes("u.role = 'member'") ? [] : [{ id: 7, name: 'Pessoa Teste' }] };
                 }
-                return { rows: [{ month: 1, status: 'approved' }, { month: 2, status: 'pending' }] };
+                return { rows: [{ month: 1, status: 'approved', amount: '80.25' }, { month: 2, status: 'pending', amount: '50.00' }] };
             }
         }
     });
@@ -32,6 +32,8 @@ test('finance MCP requires a token and reports payments for a matched active acc
     try {
         assert.equal((await call('tools/list')).status, 401);
         const headers = 'Bearer test-finance-mcp-token';
+        const initialized = await (await call('initialize', { protocolVersion: '2024-11-05' }, headers)).json();
+        assert.equal(initialized.result.serverInfo.version, '1.1.0');
         const listed = await (await call('tools/list', {}, headers)).json();
         assert.equal(listed.result.tools[0].name, 'consultar_mensalidades_2026');
         const answer = await (await call('tools/call', {
@@ -40,6 +42,8 @@ test('finance MCP requires a token and reports payments for a matched active acc
         }, headers)).json();
         assert.deepEqual(answer.result.structuredContent.paid, ['Janeiro']);
         assert.deepEqual(answer.result.structuredContent.pending, ['Fevereiro']);
+        assert.equal(answer.result.structuredContent.totalPaid, '80.25');
+        assert.match(answer.result.content[0].text, /R\$\s*80,25/);
         assert.equal(answer.result.structuredContent.withoutApprovedRecordCount, 10);
         assert.deepEqual(queries.map(query => query.params), [
             ['pessoa.teste', '12345678909'],

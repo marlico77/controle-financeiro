@@ -116,7 +116,7 @@ WhatsApp fica desabilitado por padrão. Configure a integração e `WHATSAPP_WOR
 
 ### Consulta de mensalidades pelo Hermes
 
-A rota MCP `POST /mcp/finance` oferece a ferramenta somente de leitura `consultar_mensalidades_2026`. Configure `FINANCE_MCP_TOKEN` no servidor e envie o mesmo token ao cliente MCP no cabeçalho `Authorization: Bearer ...`. Sem o token, a rota retorna 401. A ferramenta exige usuário e CPF de uma conta ativa vinculada a uma pessoa e informa os meses aprovados, pendentes e sem pagamento aprovado em 2026. Não habilite o bot para números não autorizados: usuário e CPF não constituem uma autenticação forte para dados financeiros.
+A rota MCP `POST /mcp/finance` oferece a ferramenta somente de leitura `consultar_mensalidades_2026`. Configure `FINANCE_MCP_TOKEN` no servidor e envie o mesmo token ao cliente MCP no cabeçalho `Authorization: Bearer ...`. Sem o token, a rota retorna 401. A ferramenta exige usuário e CPF de uma conta ativa vinculada a uma pessoa e informa o total pago e os meses aprovados, pendentes e sem pagamento aprovado em 2026. Não habilite o bot para números não autorizados: usuário e CPF não constituem uma autenticação forte para dados financeiros.
 
 ---
 
