@@ -1,9 +1,0 @@
-node_modules
-npm-debug.log
-database.sqlite
-uploads
-.env
-.env.*
-.git
-.gitignore
-public/images/
