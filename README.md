@@ -85,16 +85,7 @@ Uma solução robusta, moderna e multiplataforma para controle financeiro, gest�
     ```
 
 3.  **Configuração de Ambiente:**
-    Copie `.env.example` para `.env`. Preencha `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_KEY`, `APP_URL` e um `JWT_SECRET` aleatório com pelo menos 32 caracteres. Configure e-mail e push para habilitar essas integrações:
-    ```env
-    PORT=3000
-    DATABASE_URL=sua_url_de_conexao_com_postgresql
-    JWT_SECRET=sua_chave_secreta_super_segura
-    APP_URL=http://localhost:3000
-    APP_TIMEZONE=America/Sao_Paulo
-    VAPID_PUBLIC_KEY=sua_chave_publica_push
-    VAPID_PRIVATE_KEY=sua_chave_privada_push
-    ```
+    Crie um `.env` local com `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_KEY`, `APP_URL` e um `JWT_SECRET` aleatório com pelo menos 32 caracteres. Configure e-mail e push quando usar essas integrações. O arquivo `.env` não deve ser enviado ao repositório.
 
 4.  **Inicie o servidor:**
     ```bash
@@ -106,7 +97,7 @@ Uma solução robusta, moderna e multiplataforma para controle financeiro, gest�
 
 Consulte `audit/CORRECOES-2026-10-01.md` e `audit/IMPLANTACAO.md` antes de atualizar um ambiente existente. `npm start` aplica migrações versionadas antes de abrir a porta HTTP. Faça backup e valide primeiro em uma cópia do banco: índices únicos recusam duplicidades existentes, sem apagar registros automaticamente.
 
-Execute `npm test` para rodar os testes isolados. Eles não usam o banco de produção nem enviam mensagens. O cache offline atende páginas e arquivos estáticos; dados privados exigem conexão. Os indicadores financeiros usam o ano selecionado, sem saldo inicial de anos anteriores.
+O cache offline atende páginas e arquivos estáticos; dados privados exigem conexão. Os indicadores financeiros usam o ano selecionado, sem saldo inicial de anos anteriores.
 
 Contas novas precisam de convite por e-mail ou senha temporária individual definida pela administração. Contas antigas com troca obrigatória precisam ser reativadas. Relações familiares são atribuídas por IDs pela administração; nomes não concedem acesso. Alterações de senha ou papel revogam sessões antigas.
 
@@ -114,13 +105,11 @@ Sem administrador principal, configure as variáveis `BOOTSTRAP_ADMIN_*` e execu
 
 WhatsApp fica desabilitado por padrão. Configure a integração e `WHATSAPP_WORKER_ENABLED=true` somente no ambiente destinado a efetuar envios. O horário oficial vem de `APP_TIMEZONE`; lembretes automáticos ocorrem no quinto dia útil e no dia 20, às 19h quando o dia 20 é sábado. Agendamentos usam esse mesmo fuso.
 
-### Consulta de mensalidades pelo Hermes
+### Atendimento pelo WhatsApp
 
-A rota MCP `POST /mcp/finance` oferece a ferramenta somente de leitura `consultar_mensalidades_2026`. Configure `FINANCE_MCP_TOKEN` no servidor e envie o mesmo token ao cliente MCP no cabeçalho `Authorization: Bearer ...`. Sem o token, a rota retorna 401. A ferramenta exige usuário e CPF de uma conta ativa vinculada a uma pessoa e informa o total pago e os meses aprovados, pendentes e sem pagamento aprovado em 2026. Não habilite o bot para números não autorizados: usuário e CPF não constituem uma autenticação forte para dados financeiros.
+A rota MCP `POST /mcp/finance` oferece as ferramentas de leitura `validar_usuario`, `consultar_mensalidades_2026` e `consultar_eventos_inscritos`. Configure `FINANCE_MCP_TOKEN` no servidor e no contêiner do n8n. Sem o token, a rota retorna 401. Usuário e CPF são os dados usados pelo atendimento para consultar os registros financeiros; não constituem uma autenticação forte.
 
-O menu fixo do WhatsApp está em `hermes/finance_menu`. Ele intercepta mensagens diretas antes de chamar o agente, apresenta as opções Mensalidades e Encerrar, pede usuário e CPF e consulta a ferramenta MCP. O CPF aceita pontuação ou somente dígitos. O estado do atendimento fica apenas na memória do Hermes por 15 minutos; há limite de cinco tentativas de validação por conversa por hora. Os resultados são de **2026**, único ano oferecido pela rota atual.
-
-Para instalar no Hermes local, copie `plugin.yaml` e `__init__.py` para `/opt/data/plugins/finance-menu/`, execute `hermes plugins enable finance-menu --no-allow-tool-override` e reinicie o contêiner. Configure `platform_toolsets.whatsapp: []` em `/opt/data/config.yaml` para remover as ferramentas gerais do canal. O plugin usa `FINANCE_MCP_TOKEN` já configurado no `.env` do Hermes. Testes: `PYTHONPATH=/tmp python -m unittest finance_menu.test_flow -v` após copiar a pasta de testes para `/tmp/finance_menu` no contêiner.
+O workflow em `workflows/atendimento-completo.n8n.json` contém todos os nós do atendimento no n8n. A Evolution API envia mensagens para `/webhook/atendimento-completo`. O menu oferece mensalidades, eventos inscritos e encerramento. Após validar usuário e CPF, o bot lista os eventos numerados, detalha os pagamentos do evento escolhido e permite voltar aos menus. O agendador encerra sessões após 20 minutos de inatividade. O CPF aceita pontuação ou somente dígitos.
 
 ---
 
